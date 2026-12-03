@@ -4,7 +4,7 @@ A web-based queue management system for hospitals. Staff register patients and c
 
 Made as a **Mini System** school project.
 
-**Live demo:** _add your Vercel link here_
+**Live demo:** https://hospitalqueuemanagementsystem.vercel.app/login.html
 
 ---
 
