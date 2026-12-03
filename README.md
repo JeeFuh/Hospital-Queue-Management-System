@@ -89,10 +89,4 @@ Mini System/
 - Printable queue tickets
 - Reports and statistics
 
-## Credits and references
-
-- Layout idea based on a queue management system tutorial: https://youtu.be/llOwluU4QXk
-- Database and login by [Supabase](https://supabase.com)
-- Hosting by [Vercel](https://vercel.com)
-
 The design, hospital features, login, and voice announcement were customized for this project.
