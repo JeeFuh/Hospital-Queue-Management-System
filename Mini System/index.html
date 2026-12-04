@@ -41,7 +41,7 @@
 
         <form id="form">
           <label>Patient Name</label>
-          <input id="name" required placeholder="Enter patient name">
+          <input id="name" required maxlength="60" placeholder="Enter patient name">
 
           <label>Department</label>
           <select id="dept" required></select>
@@ -69,6 +69,9 @@
         <h4>Room Status</h4>
         <div id="rooms" class="rooms"></div>
 
+        <!-- Status tabs -->
+        <div id="tabs" class="tabs"></div>
+
         <div class="scroll">
           <table>
             <thead>
@@ -84,10 +87,25 @@
             <tbody id="tbody"></tbody>
           </table>
         </div>
+
+        <!-- Pagination -->
+        <div id="pager" class="pager"></div>
       </section>
 
     </div>
   </main>
+
+  <!-- Confirmation / edit modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <h3 id="m-title"></h3>
+      <div id="m-body"></div>
+      <div class="modal-actions">
+        <button id="m-cancel" class="btn gray">Cancel</button>
+        <button id="m-ok" class="btn blue">Confirm</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Notification popup (used by the Call Voice button) -->
   <div id="toast" class="toast"></div>

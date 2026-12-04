@@ -1,9 +1,11 @@
 // Supabase > Project Settings > API
 const SUPABASE_URL = 'https://zodmglnimrlkynusdfyh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Hdp1H_2lJEZM1Yi0oyQOZA_UHB4TkAU';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storage: window.sessionStorage }
+});
 
-const DEPTS = { 'General Checkup': 'G', Pediatrics: 'P', Laboratory: 'L', Pharmacy: 'M', Emergency: 'E' };
+const DEPTS = { 'General Checkup': 'G', Pediatrics: 'P', Laboratory: 'L', Pharmacy: 'M'};
 const ROOMS = ['Room 1', 'Room 2', 'Room 3'];
 const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
