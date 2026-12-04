@@ -37,19 +37,30 @@ function render(rows) {
   const h = hours.indexOf(peak);
   const hourText = h => new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' });
 
+  // Line icons (same style as the admin page)
+  const I = {
+    users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    check: '<circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/>',
+    cross: '<circle cx="12" cy="12" r="9"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',
+    glass: '<path d="M6 2h12M6 22h12M7 2v4l5 6-5 6v4M17 2v4l-5 6 5 6v4"/>',
+    star:  '<polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+    pulse: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    trend: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>'
+  };
   const cards = [
-    ['ic-blue',   '👥', rows.length,                 'Total patients'],
-    ['ic-green',  '✔', count('completed'),           'Completed'],
-    ['ic-amber',  '✖', count('cancelled'),           'Cancelled'],
-    ['ic-purple', '⏳', count('waiting') + count('serving'), 'Not finished'],
-    ['ic-amber',  '★', rows.filter(r => r.priority).length, 'Priority patients'],
-    ['ic-blue',   '⏱', avg(waits) + ' min',          'Average wait'],
-    ['ic-green',  '🩺', avg(services) + ' min',       'Average service time'],
-    ['ic-purple', '📈', peak ? hourText(h) : '-',     'Busiest hour']
+    ['ic-blue',   I.users, rows.length,                         'Total patients'],
+    ['ic-green',  I.check, count('completed'),                  'Completed'],
+    ['ic-red',    I.cross, count('cancelled'),                  'Cancelled'],
+    ['ic-amber',  I.glass, count('waiting') + count('serving'), 'Not finished'],
+    ['ic-purple', I.star,  rows.filter(r => r.priority).length, 'Priority patients'],
+    ['ic-blue',   I.clock, avg(waits) + ' min',                 'Average wait'],
+    ['ic-green',  I.pulse, avg(services) + ' min',              'Average service time'],
+    ['ic-purple', I.trend, peak ? hourText(h) : '-',            'Busiest hour']
   ];
   $('cards').innerHTML = cards.map(([cls, icon, value, label]) => `
     <div class="card">
-      <div class="ic ${cls}">${icon}</div>
+      <div class="ic ${cls}"><svg viewBox="0 0 24 24">${icon}</svg></div>
       <div><b>${value}</b><span>${label}</span></div>
     </div>`).join('');
 

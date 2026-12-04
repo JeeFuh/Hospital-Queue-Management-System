@@ -87,18 +87,6 @@ main {
   border-left: 5px solid var(--primary);
 }
 
-.stats .card:nth-child(2) {
-  border-color: #0ea5e9;
-}
-
-.stats .card:nth-child(3) {
-  border-color: #22c55e;
-}
-
-.stats .card:nth-child(4) {
-  border-color: #f59e0b;
-}
-
 .stats b {
   display: block;
   font-size: 26px;
@@ -149,14 +137,14 @@ label {
   align-items: center;
 }
 
-input: not([type=checkbox]),select {
+input:not([type=checkbox]),select {
   width: 100%;
   padding: 10px;
   border: 1px solid #bcd3cf;
   border-radius: 10px;
 }
 
-input: focus,select:focus {
+input:focus,select:focus {
   outline: 2px solid var(--accent);
 }
 
@@ -560,7 +548,7 @@ footer {
 }
 
 /* ============ RESPONSIVE ============ */
-@media (max-width: 900px) {
+@media (max-width:900px) {
   .top {
     flex-direction: column;
     gap: 8px;
@@ -577,7 +565,7 @@ footer {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width:600px) {
   .stats {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
@@ -649,6 +637,7 @@ footer {
 .ic-green  { background: #d1fae5; color: #059669; }
 .ic-purple { background: #ede9fe; color: #7c3aed; }
 .ic-amber  { background: #fef3c7; color: #d97706; }
+.ic-red    { background: #ffe4e6; color: #e11d48; }
 
 /* ============ REPORT PAGE ============ */
 .controls {
@@ -674,7 +663,7 @@ footer {
   margin-top: 20px;
 }
 
-@media (max-width: 700px) {
+@media (max-width:700px) {
   .rgrid {
     grid-template-columns: 1fr;
   }
