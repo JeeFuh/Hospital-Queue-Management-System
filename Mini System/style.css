@@ -611,3 +611,18 @@ footer {
     padding: 8px 14px;
   }
 }
+/* ============ PRIORITY BADGE (display screen) ============ */
+.prio-badge {
+  display: inline-block;
+  background: var(--danger, #e11d48);
+  color: #fff;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.prio-badge[hidden] {
+  display: none;
+}

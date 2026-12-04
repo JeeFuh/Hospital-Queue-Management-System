@@ -26,6 +26,7 @@ async function update() {
   const waiting = rows.filter(r => r.status === 'waiting')
     .sort((a, b) => (b.priority - a.priority) || new Date(a.created_at) - new Date(b.created_at));
   $('now').textContent = now ? now.queue_no : '- - -';
+  $('prio').hidden = !(now && now.priority);
   $('where').textContent = now ? 'Please proceed to ' + now.counter : 'Please wait for your number';
   $('next').textContent = waiting[0] ? waiting[0].queue_no : '- - -';
   $('wait').textContent = waiting.length;
