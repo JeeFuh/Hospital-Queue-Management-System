@@ -17,7 +17,8 @@
       <span id="clock"></span><br>
       <small>
         Welcome, Admin
-        <a href="display.html" target="_blank" rel="noopener">Open display screen</a>
+        <a href="report.html">Reports</a>
+      <a href="display.html" target="_blank" rel="noopener">Open display screen</a>
         <a href="#" id="logout">Log out</a>
       </small>
     </div>
@@ -27,10 +28,22 @@
 
     <!-- ===== Stat cards ===== -->
     <section class="stats">
-      <div class="card"><b id="s-wait">0</b><span>Waiting</span></div>
-      <div class="card"><b id="s-serve">0</b><span>Serving</span></div>
-      <div class="card"><b id="s-done">0</b><span>Completed</span></div>
-      <div class="card"><b id="s-total">0</b><span>Today's Total</span></div>
+      <div class="card">
+        <div class="ic ic-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></div>
+        <div><b id="s-wait">0</b><span>Waiting</span></div>
+      </div>
+      <div class="card">
+        <div class="ic ic-green"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg></div>
+        <div><b id="s-serve">0</b><span>Serving</span></div>
+      </div>
+      <div class="card">
+        <div class="ic ic-purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg></div>
+        <div><b id="s-done">0</b><span>Completed</span></div>
+      </div>
+      <div class="card">
+        <div class="ic ic-amber"><svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></div>
+        <div><b id="s-total">0</b><span>Today's Total</span></div>
+      </div>
     </section>
 
     <div class="grid">

@@ -45,6 +45,21 @@
       margin-top: 10px;
       text-align: center;
     }
+
+    .pwrap { position: relative; }
+    .pwrap input { padding-right: 60px; }
+    .eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: none;
+      color: #0f766e;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
   </style>
 </head>
 
@@ -62,7 +77,10 @@
       <input id="email" type="email" required>
 
       <label>Password</label>
-      <input id="pw" type="password" required>
+      <div class="pwrap">
+        <input id="pw" type="password" required autocomplete="current-password">
+        <button type="button" id="eye" class="eye">Show</button>
+      </div>
 
       <button class="btn blue wide" id="go">Log in</button>
       <div class="err" id="err"></div>
@@ -80,30 +98,65 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="config.js"></script>
   <script>
-    // If already logged in, go straight to the admin page
-    db.auth.getSession().then(({ data }) => {
-      if (data.session) location.replace('index.html');
-    });
+    const $ = id => document.getElementById(id);
+    const MAX_TRIES = 5, LOCK_SECONDS = 60;
+    let fails = 0;
+    const lockUntil = () => Number(localStorage.getItem('lockUntil') || 0);
 
-    // Log in with email + password
-    document.getElementById('f').onsubmit = async e => {
+    // Opening the login page always clears any old saved session
+    db.auth.signOut({ scope: 'local' });
+
+    // Message after auto logout
+    if (new URLSearchParams(location.search).has('timeout')) {
+      $('err').textContent = 'You were logged out after 15 minutes of inactivity.';
+    }
+
+    // Show / hide password
+    $('eye').onclick = () => {
+      const show = $('pw').type === 'password';
+      $('pw').type = show ? 'text' : 'password';
+      $('eye').textContent = show ? 'Hide' : 'Show';
+    };
+
+    // Lock the form for 60 seconds after 5 wrong attempts
+    function checkLock() {
+      const left = Math.ceil((lockUntil() - Date.now()) / 1000);
+      if (left > 0) {
+        $('go').disabled = true;
+        $('err').textContent = `Too many attempts. Try again in ${left}s.`;
+        setTimeout(checkLock, 1000);
+        return true;
+      }
+      $('go').disabled = false;
+      if ($('err').textContent.startsWith('Too many')) $('err').textContent = '';
+      return false;
+    }
+    checkLock();
+
+    $('f').onsubmit = async e => {
       e.preventDefault();
-
-      const go = document.getElementById('go');
-      go.disabled = true;
-      go.textContent = 'Logging in...';
+      if (checkLock()) return;
+      $('go').disabled = true;
+      $('go').textContent = 'Logging in...';
 
       const { error } = await db.auth.signInWithPassword({
-        email: document.getElementById('email').value.trim(),
-        password: document.getElementById('pw').value
+        email: $('email').value.trim(),
+        password: $('pw').value
       });
 
-      if (error) {
-        document.getElementById('err').textContent = 'Invalid email or password.';
-        go.disabled = false;
-        go.textContent = 'Log in';
+      if (!error) {
+        localStorage.removeItem('lockUntil');
+        return location.replace('index.html');
+      }
+      fails++;
+      $('go').textContent = 'Log in';
+      if (fails >= MAX_TRIES) {
+        localStorage.setItem('lockUntil', Date.now() + LOCK_SECONDS * 1000);
+        fails = 0;
+        checkLock();
       } else {
-        location.replace('index.html');
+        $('go').disabled = false;
+        $('err').textContent = `Invalid email or password. ${MAX_TRIES - fails} attempt(s) left.`;
       }
     };
   </script>

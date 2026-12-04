@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Report – Hospital Queue</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="top">
+    <h1>📊 Daily Summary Report</h1>
+    <div>
+      <small>
+        <a href="index.html">Back to admin</a>
+        <a href="#" id="logout">Log out</a>
+      </small>
+    </div>
+  </header>
+
+  <main>
+    <!-- Date picker and print -->
+    <div class="controls">
+      <label for="date"><b>Report date</b></label>
+      <input type="date" id="date">
+      <button id="print" class="btn blue">Print report</button>
+    </div>
+    <h2 class="rtitle" id="rdate"></h2>
+
+    <!-- Summary cards (filled by report.js) -->
+    <section class="stats" id="cards"></section>
+
+    <div class="rgrid">
+      <section class="card pad">
+        <h2>By department</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Department</th><th>Total</th><th>Completed</th><th>Cancelled</th></tr></thead>
+          <tbody id="dept"></tbody>
+        </table></div>
+      </section>
+
+      <section class="card pad">
+        <h2>By room</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Room</th><th>Patients served</th></tr></thead>
+          <tbody id="rooms"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="report.js"></script>
+
+</body>
+
+</html>
