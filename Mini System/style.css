@@ -682,3 +682,97 @@ footer {
     box-shadow: none;
   }
 }
+
+/* ============ MOBILE FIXES (phones and tablets only, desktop is unchanged) ============ */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 900px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* minmax(0, 1fr) stops the wide table from stretching the page */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grid > *, .rgrid > * {
+    min-width: 0;
+  }
+
+  main {
+    padding: 0 12px;
+  }
+
+  .top small {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .top small a {
+    margin-left: 0;
+  }
+
+  .scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 600px) {
+  /* 16px stops iPhones from zooming in when a field is tapped */
+  input:not([type=checkbox]), select {
+    font-size: 16px;
+  }
+
+  .stats .card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .ic {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stats b {
+    font-size: 22px;
+  }
+
+  .rooms {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+
+  /* action buttons wrap instead of stretching the table */
+  td:last-child {
+    white-space: normal;
+    min-width: 160px;
+  }
+
+  td:last-child .btn {
+    margin: 2px 2px 2px 0;
+  }
+
+  .pager {
+    justify-content: center;
+  }
+
+  .modal-box {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  .big {
+    font-size: 44px;
+  }
+
+  .dwrap h1 {
+    font-size: 22px;
+  }
+}
