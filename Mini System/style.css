@@ -776,3 +776,19 @@ html {
     font-size: 22px;
   }
 }
+
+/* ============ ADD / REMOVE ROOM ============ */
+.row h4 {
+  margin: 0;
+}
+
+.room-x {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}

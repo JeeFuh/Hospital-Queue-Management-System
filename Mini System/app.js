@@ -19,8 +19,14 @@ $('dept').innerHTML = '<option value="">Select department</option>' + deptOption
 
 
 // ---------- 2. Data, toast and modal ----------
+// Rooms are stored in Supabase, so every device sees the same list
+async function loadRooms() {
+  const { data, error } = await db.from('rooms').select('name').order('id');
+  if (!error && data) ROOMS.splice(0, ROOMS.length, ...data.map(r => r.name));
+}
+
 async function refresh() {
-  rows = await loadToday();
+  [rows] = await Promise.all([loadToday(), loadRooms()]);
   render();
 }
 
@@ -65,15 +71,16 @@ function renderStats() {
 }
 
 function renderRooms() {
-  $('rooms').innerHTML = ROOMS.map(room => {
+  $('rooms').innerHTML = ROOMS.map((room, i) => {
     const patient = rows.find(r => r.status === 'serving' && r.counter === room);
     return `
       <div class="room ${patient ? 'busy' : ''}">
-        <b>${room}</b>
+        <b>${esc(room)}</b>
         <span class="tag">${patient ? 'Busy' : 'Online'}</span>
         <p>${patient ? esc(patient.queue_no) + ' · ' + esc(patient.patient_name) : 'Available'}</p>
+        <button class="room-x" onclick="removeRoom(${i})">Remove</button>
       </div>`;
-  }).join('');
+  }).join('') || '<p class="empty">No rooms yet. Click "Add room".</p>';
 }
 
 // Status tabs with counts (All, Waiting, Serving, Completed, Cancelled)
@@ -210,8 +217,41 @@ async function deletePatient(id) {
   refresh();
 }
 
+// Add a new room
+async function addRoom() {
+  let n = ROOMS.length + 1;
+  while (ROOMS.includes('Room ' + n)) n++;
+  const ok = await showModal({
+    title: 'Add room',
+    ok: 'Add room',
+    body: `<label>Room name</label><input id="r-name" maxlength="30" value="Room ${n}">`
+  });
+  if (!ok) return;
+
+  const name = $('r-name').value.trim();
+  if (!name) return toast('Room name cannot be empty');
+  if (ROOMS.some(r => r.toLowerCase() === name.toLowerCase())) return toast('That room already exists');
+  const { error } = await db.from('rooms').insert({ name });
+  toast(error ? 'Failed: ' + error.message : 'Room added');
+  refresh();
+}
+
+// Remove a room (not allowed while a patient is being served there)
+async function removeRoom(i) {
+  const room = ROOMS[i];
+  if (rows.some(r => r.status === 'serving' && r.counter === room)) {
+    return toast(room + ' is busy. Complete the patient first.');
+  }
+  const ok = await confirmBox('Remove room?', `${room} will be removed from the list.`, 'Remove', true);
+  if (!ok) return;
+  const { error } = await db.from('rooms').delete().eq('name', room);
+  toast(error ? 'Failed: ' + error.message : 'Room removed');
+  refresh();
+}
+
 // Call a waiting patient to the first free room
 async function callNext(id) {
+  if (!ROOMS.length) return toast('No rooms yet. Add a room first.');
   const room = ROOMS.find(r => !rows.some(x => x.status === 'serving' && x.counter === r));
   if (!room) return toast('All rooms are busy. Complete a patient first.');
   await db.from('queue_entries')
@@ -250,6 +290,7 @@ $('refresh').onclick = async () => {
   setTimeout(() => { btn.textContent = 'Refresh'; btn.disabled = false; }, 800);
 };
 
+$('add-room').onclick = addRoom;
 $('modal').onclick = e => { if (e.target.id === 'modal') $('m-cancel').click(); };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('modal').hidden) $('m-cancel').click();
