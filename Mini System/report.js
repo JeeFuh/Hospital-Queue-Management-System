@@ -73,9 +73,12 @@ function render(rows) {
       <td>${list.filter(r => r.status === 'cancelled').length}</td></tr>`;
   }).join('');
 
-  // By room
-  $('rooms').innerHTML = ROOMS.map(room => `
-    <tr><td>${room}</td><td>${rows.filter(r => r.counter === room && r.called_at).length}</td></tr>`).join('');
+  // By room (taken from that day's records, so removed rooms still appear)
+  const roomNames = [...new Set(rows.filter(r => r.counter).map(r => r.counter))]
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  $('rooms').innerHTML = roomNames.map(room => `
+    <tr><td>${esc(room)}</td><td>${rows.filter(r => r.counter === room && r.called_at).length}</td></tr>`).join('')
+    || '<tr><td colspan="2" class="empty">No rooms used</td></tr>';
 }
 
 $('date').value = todayText();
