@@ -1,92 +1,86 @@
 # 🏥 Hospital Queue Management System
 
-A web-based queue management system for hospitals. Staff register patients and call them to a room, while a public display screen shows the number being served and announces it by voice.
+A web-based queue system for hospitals. Staff register patients and call them to a room, while a public display screen shows and announces the number being served. Made as a **Mini System** school project.
 
-Made as a **Mini System** school project.
-
-**Live demo:** https://hospitalqueuemanagementsystem.vercel.app/login.html
+**Live demo:** _add your Vercel link here_
 
 ---
 
+## Summary
+
+Patients in many hospitals crowd the waiting area and don't know when they will be called. This system gives every patient a queue number (such as `G001`), lets staff manage the line from an admin page, and shows the current number on a waiting-room screen with a voice announcement. Everything updates in real time through Supabase.
+
 ## Features
 
-- **Admin login:** only staff with an account can manage the queue (Supabase Auth).
-- **Patient registration:** enter the patient's name and department, and the system generates a queue number such as `G001` or `P002`.
-- **Priority queue:** seniors, PWDs, and pregnant patients are placed ahead in the line.
-- **Room assignment:** calling a patient assigns the first free room (Room 1 to 3).
-- **Queue actions:** Call, Call Voice, Complete, and Cancel.
-- **Public display screen:** shows Now Serving, Next in Line, number of patients waiting, average wait time, and recently called numbers.
-- **Voice announcement:** the display reads the number and room aloud, and staff can repeat it with the **Call Voice** button.
-- **Real-time updates:** the display updates automatically when the admin makes a change.
+**Queue management**
+- Register patients and generate queue numbers per department (G, P, L, M)
+- Priority queue for seniors, PWDs, and pregnant patients
+- Call a patient to a room you choose, repeat the announcement with **Call Voice**, then Complete or Cancel
+- Add, edit, and delete patient records
+- Status tabs (All, Waiting, Serving, Completed, Cancelled) and pagination
+- Add and remove rooms on the Room Status panel
+- Confirmation pop-ups for important actions
 
-## Departments and queue prefixes
+**Display screen**
+- Now Serving, Next in Line, patients waiting, average wait time, and recently called numbers
+- Priority badge and voice announcement of the number and room
 
-| Department | Prefix |
-|---|---|
-| General Checkup | G |
-| Pediatrics | P |
-| Laboratory | L |
-| Pharmacy | M |
-| Emergency | E |
+**Reports**
+- Daily summary for any date: totals, average wait and service time, busiest hour, by department, by room
+- Printable
 
-## Technologies used
+**Security**
+- Staff login with Supabase Auth
+- New staff request access and must be **approved by an admin** before logging in
+- Admins manage accounts on the Staff access page
+- Database rules let only approved staff change data
+- Login lockout after 5 wrong attempts and auto logout after 15 minutes of inactivity
 
-- **HTML, CSS, JavaScript:** user interface and logic
-- **Supabase:** database, authentication, and real-time updates
-- **Web Speech API:** voice announcements in the browser
-- **GitHub:** version control
-- **Vercel:** hosting and deployment
+**Design**
+- Consistent color palette and responsive layout for phones, tablets, and desktops
+
+## Technologies
+
+HTML, CSS, JavaScript · Supabase (database, auth, real-time) · Web Speech API · GitHub · Vercel
 
 ## Project structure
 
 ```
 Mini System/
-├── index.html      # Admin page (Queue Management)
-├── login.html      # Admin login page
-├── display.html    # Public display screen
-├── style.css       # Design for all pages
-├── config.js       # Supabase connection and shared functions
-├── auth.js         # Protects the admin page (login check, logout)
-├── app.js          # Admin page logic (add, call, complete, cancel)
-└── display.js      # Display screen logic (now serving, voice)
+├── login.html / index.html     # Login and admin page
+├── display.html                # Public display screen
+├── report.html                 # Daily report
+├── staff.html                  # Staff approval (admins only)
+├── style.css                   # Design for all pages
+├── config.js                   # Supabase connection and shared functions
+├── auth.js                     # Login check, approval check, auto logout
+├── app.js / display.js         # Admin page and display screen logic
+├── report.js / staff.js        # Report and staff page logic
+└── supabase/ (SQL files)       # Database setup
 ```
 
-## How to use
+## Database
 
-1. Open the live link. The login page appears first.
-2. Log in with the admin account.
-3. Fill in the patient's name and department, then click **Generate Queue Number**.
-4. Click **Open display screen** to show the public display in another tab.
-5. Click **Call** on a waiting patient. The display updates and announces the number.
-6. Click **Call Voice** to repeat the announcement, and **Complete** when the patient is done.
+| Table | Purpose |
+|---|---|
+| `queue_entries` | Patients: queue number, name, department, priority, status, room, times |
+| `rooms` | Rooms shown in Room Status |
+| `staff_profiles` | Staff accounts with status (pending, approved, rejected) and role |
 
-> On the display screen, click **Enable voice** once, because browsers block sound until the page is clicked.
+## How to run it
 
-## How to run it locally
+1. Create a free [Supabase](https://supabase.com) project and run the SQL files in this order: `schema.sql`, `update.sql`, `rooms.sql`, `staff.sql`.
+2. Put your own Supabase **Project URL** and **publishable key** in `config.js`.
+3. Create the first admin user in **Authentication, Users**, then run `staff.sql` so it becomes an approved admin.
+4. Open the folder in VS Code and run `login.html` with **Live Server**, or deploy to Vercel.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/JeeFuh/Hospital-Queue-Management-System.git
-   ```
-2. Create a free project on [Supabase](https://supabase.com) and create a `queue_entries` table. It needs these columns: `queue_no`, `patient_name`, `department`, `priority`, `status`, `counter`, `created_at`, `called_at`, `completed_at`, and `recall_at`.
-3. Create an admin user in **Authentication, Users** in Supabase.
-4. Open `config.js` and add your own Supabase **Project URL** and **publishable (anon) key**.
-5. Open the `Mini System` folder in VS Code and run `login.html` with the **Live Server** extension.
-
-## System flow
-
-1. Staff logs in.
-2. Staff adds a patient, and the system generates a queue number and saves it to Supabase.
-3. Staff calls the patient to a room.
-4. The display screen shows and announces the number.
-5. Staff completes or cancels the patient.
+On the display screen, click **Enable voice** once, because browsers block sound until the page is clicked.
 
 ## Future improvements
 
-- SMS notification for patients
-- Separate queues per doctor
-- Hide patient names on the public display
-- Printable queue tickets
-- Reports and statistics
+SMS notification for patients · separate queues per doctor · history logs of all actions · hide patient names on the public display · printable queue tickets
 
-The design, hospital features, login, and voice announcement were customized for this project.
+## Credits
+
+- Database and login by [Supabase](https://supabase.com), hosting by [Vercel](https://vercel.com)
+- The hospital features, login and approval system, rooms, reports, and voice announcement were customized for this project.
