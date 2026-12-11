@@ -10,6 +10,8 @@ let rows = [];                       // today's queue entries
 let filter = 'all';                  // active status tab
 let page = 1;                        // current table page
 const PAGE_SIZE = 8;
+const VOICE_COOLDOWN_SECONDS = 10;      // minimum wait between voice calls
+const lastVoice = {};                 // remembers the last voice call per patient
 const STATUSES = ['all', 'waiting', 'serving', 'completed', 'cancelled'];
 const $ = id => document.getElementById(id);
 
@@ -249,19 +251,54 @@ async function removeRoom(i) {
   refresh();
 }
 
-// Call a waiting patient to the first free room
+// Call a waiting patient – the admin confirms which room to send them to
 async function callNext(id) {
   if (!ROOMS.length) return toast('No rooms yet. Add a room first.');
-  const room = ROOMS.find(r => !rows.some(x => x.status === 'serving' && x.counter === r));
-  if (!room) return toast('All rooms are busy. Complete a patient first.');
+  const r = rows.find(x => x.id === id);
+  const isBusy = room => rows.some(x => x.status === 'serving' && x.counter === room);
+  const free = ROOMS.filter(room => !isBusy(room));
+  if (!free.length) return toast('All rooms are busy. Complete a patient first.');
+
+  // Suggest the room named after the patient's department, otherwise the first free room
+  const match = free.find(room => room.toLowerCase().includes(r.department.toLowerCase()));
+  const suggested = match || free[0];
+  const options = ROOMS.map((room, i) => `
+    <option value="${i}" ${isBusy(room) ? 'disabled' : ''} ${room === suggested ? 'selected' : ''}>
+      ${esc(room)}${isBusy(room) ? ' (busy)' : ''}
+    </option>`).join('');
+
+  const ok = await showModal({
+    title: 'Call patient',
+    ok: 'Call patient',
+    body: `
+      <p><b class="mono">${esc(r.queue_no)}</b> · ${esc(r.patient_name)}<br>
+         Department: <b>${esc(r.department)}</b></p>
+      <label>Send to room</label>
+      <select id="c-room">${options}</select>`
+  });
+  if (!ok) return;
+
+  const room = ROOMS[$('c-room').value];
+  if (isBusy(room)) return toast(room + ' is busy. Choose another room.');
   await db.from('queue_entries')
     .update({ status: 'serving', counter: room, called_at: new Date().toISOString() })
     .eq('id', id);
+  toast(`${r.queue_no} called to ${room}`);
   refresh();
 }
 
 // Ask the display screen to announce the number again
+// (needs confirmation and a short cooldown so it can't be spammed)
 async function recallVoice(id) {
+  const r = rows.find(x => x.id === id);
+  const wait = VOICE_COOLDOWN_SECONDS * 1000 - (Date.now() - (lastVoice[id] || 0));
+  if (wait > 0) return toast(`Please wait ${Math.ceil(wait / 1000)}s before calling again.`);
+
+  const ok = await confirmBox('Repeat voice call?',
+    `Announce ${r.queue_no} again on the display screen (${r.counter})?`, 'Call voice');
+  if (!ok) return;
+
+  lastVoice[id] = Date.now();
   const { error } = await db.from('queue_entries')
     .update({ recall_at: new Date().toISOString() }).eq('id', id);
   toast(error ? 'Failed: ' + error.message : '🔔 Voice call sent to the display screen');
