@@ -27,26 +27,12 @@
       border-top: 5px solid #5eead4;
     }
 
-    .lb h2 {
-      text-align: center;
-      margin: 0;
-      font-size: 22px;
-      color: #0f766e;
-    }
-
-    .lb .sub {
-      text-align: center;
-      color: #64748b;
-      font-size: 13px;
-      margin: 4px 0 18px;
-    }
-
-    .err {
-      color: #b91c1c;
-      font-size: 13px;
-      margin-top: 10px;
-      text-align: center;
-    }
+    .lb h2 { text-align: center; margin: 0; font-size: 22px; color: #0f766e; }
+    .lb .sub { text-align: center; color: #64748b; font-size: 13px; margin: 4px 0 18px; }
+    .err { color: #b91c1c; font-size: 13px; margin-top: 10px; text-align: center; }
+    .ok  { color: #047857; font-size: 13px; margin-top: 10px; text-align: center; }
+    .links { text-align: center; font-size: 13px; margin: 16px 0 0; }
+    .links a { color: #0f766e; font-weight: 600; }
 
     .pwrap { position: relative; }
     .pwrap input { padding-right: 60px; }
@@ -68,32 +54,51 @@
 <body>
 
   <div class="lw">
-    <form class="lb" id="f">
+    <div class="lb">
 
-      <!-- System name -->
       <h2>🏥 Hospital Queue Management System</h2>
-      <p class="sub">Admin Login</p>
+      <p class="sub" id="sub">Admin Login</p>
 
-      <!-- Login fields -->
-      <label>Email</label>
-      <input id="email" type="email" required>
+      <!-- ===== Login form ===== -->
+      <form id="f">
+        <label>Email</label>
+        <input id="email" type="email" required>
 
-      <label>Password</label>
-      <div class="pwrap">
-        <input id="pw" type="password" required autocomplete="current-password">
-        <button type="button" id="eye" class="eye">Show</button>
-      </div>
+        <label>Password</label>
+        <div class="pwrap">
+          <input id="pw" type="password" required autocomplete="current-password">
+          <button type="button" id="eye" class="eye">Show</button>
+        </div>
 
-      <button class="btn blue wide" id="go">Log in</button>
+        <button class="btn blue wide" id="go">Log in</button>
+      </form>
+
+      <!-- ===== Request staff access form ===== -->
+      <form id="sf" hidden>
+        <label>Full name</label>
+        <input id="s-name" required maxlength="60">
+
+        <label>Email</label>
+        <input id="s-email" type="email" required>
+
+        <label>Password (at least 8 characters)</label>
+        <input id="s-pw" type="password" required minlength="8" autocomplete="new-password">
+
+        <label>Confirm password</label>
+        <input id="s-pw2" type="password" required minlength="8" autocomplete="new-password">
+
+        <button class="btn blue wide" id="sgo">Send access request</button>
+      </form>
+
       <div class="err" id="err"></div>
+      <div class="ok" id="ok"></div>
 
-      <!-- Opens the public display in a new tab -->
-      <p style="text-align:center; font-size:13px;">
-        <a href="display.html" target="_blank" rel="noopener"
-           style="color:#0f766e; font-weight:600;">View display screen</a>
+      <p class="links">
+        <a href="#" id="toggle">Request staff access</a> ·
+        <a href="display.html" target="_blank" rel="noopener">View display screen</a>
       </p>
 
-    </form>
+    </div>
   </div>
 
   <!-- ===== Scripts (order matters) ===== -->
@@ -104,14 +109,18 @@
     const MAX_TRIES = 5, LOCK_SECONDS = 60;
     let fails = 0;
     const lockUntil = () => Number(localStorage.getItem('lockUntil') || 0);
+    const say = (msg, good = false) => {
+      $('err').textContent = good ? '' : msg;
+      $('ok').textContent = good ? msg : '';
+    };
 
     // Opening the login page always clears any old saved session
     db.auth.signOut({ scope: 'local' });
 
-    // Message after auto logout
-    if (new URLSearchParams(location.search).has('timeout')) {
-      $('err').textContent = 'You were logged out after 15 minutes of inactivity.';
-    }
+    // Messages after being sent back to this page
+    const q = new URLSearchParams(location.search);
+    if (q.has('timeout')) say('You were logged out after 15 minutes of inactivity.');
+    if (q.has('pending')) say('Your account is not approved yet. Please wait for an admin.');
 
     // Show / hide password
     $('eye').onclick = () => {
@@ -120,21 +129,48 @@
       $('eye').textContent = show ? 'Hide' : 'Show';
     };
 
-    // Lock the form for 60 seconds after 5 wrong attempts
+    // Switch between Login and Request access
+    $('toggle').onclick = e => {
+      e.preventDefault();
+      const toSignup = $('sf').hidden;
+      $('sf').hidden = !toSignup;
+      $('f').hidden = toSignup;
+      $('sub').textContent = toSignup ? 'Request staff access' : 'Admin Login';
+      $('toggle').textContent = toSignup ? 'Back to login' : 'Request staff access';
+      say('');
+    };
+
+    // Lock the login form for 60 seconds after 5 wrong attempts
     function checkLock() {
       const left = Math.ceil((lockUntil() - Date.now()) / 1000);
       if (left > 0) {
         $('go').disabled = true;
-        $('err').textContent = `Too many attempts. Try again in ${left}s.`;
+        say(`Too many attempts. Try again in ${left}s.`);
         setTimeout(checkLock, 1000);
         return true;
       }
       $('go').disabled = false;
-      if ($('err').textContent.startsWith('Too many')) $('err').textContent = '';
+      if ($('err').textContent.startsWith('Too many')) say('');
       return false;
     }
     checkLock();
 
+    // Only approved staff may enter
+    async function enterIfApproved() {
+      const { data: { user } } = await db.auth.getUser();
+      const { data: p } = await db.from('staff_profiles')
+        .select('status').eq('user_id', user.id).maybeSingle();
+      if (p && p.status === 'approved') return location.replace('index.html');
+
+      await db.auth.signOut({ scope: 'local' });
+      say(p && p.status === 'rejected'
+        ? 'Your access request was declined. Please contact the admin.'
+        : 'Your account is waiting for admin approval.');
+      $('go').disabled = false;
+      $('go').textContent = 'Log in';
+    }
+
+    // ----- Log in -----
     $('f').onsubmit = async e => {
       e.preventDefault();
       if (checkLock()) return;
@@ -148,7 +184,7 @@
 
       if (!error) {
         localStorage.removeItem('lockUntil');
-        return location.replace('index.html');
+        return enterIfApproved();
       }
       fails++;
       $('go').textContent = 'Log in';
@@ -158,8 +194,31 @@
         checkLock();
       } else {
         $('go').disabled = false;
-        $('err').textContent = `Invalid email or password. ${MAX_TRIES - fails} attempt(s) left.`;
+        say(`Invalid email or password. ${MAX_TRIES - fails} attempt(s) left.`);
       }
+    };
+
+    // ----- Request staff access (needs admin approval) -----
+    $('sf').onsubmit = async e => {
+      e.preventDefault();
+      if ($('s-pw').value.length < 8) return say('Password must be at least 8 characters.');
+      if ($('s-pw').value !== $('s-pw2').value) return say('Passwords do not match.');
+
+      $('sgo').disabled = true;
+      $('sgo').textContent = 'Sending...';
+      const { error } = await db.auth.signUp({
+        email: $('s-email').value.trim(),
+        password: $('s-pw').value,
+        options: { data: { full_name: $('s-name').value.trim() } }
+      });
+      $('sgo').disabled = false;
+      $('sgo').textContent = 'Send access request';
+      if (error) return say(error.message);
+
+      await db.auth.signOut({ scope: 'local' });
+      e.target.reset();
+      $('toggle').click();                           // back to the login form
+      say('Request sent! An admin must approve your account before you can log in.', true);
     };
   </script>
 

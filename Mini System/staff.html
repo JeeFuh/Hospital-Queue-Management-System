@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Access – Hospital Queue</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-admin-only="1">
+
+  <header class="top">
+    <h1>👥 Staff Access</h1>
+    <div>
+      <small>
+        <a href="index.html">Back to admin</a>
+        <a href="#" id="logout">Log out</a>
+      </small>
+    </div>
+  </header>
+
+  <main>
+    <section class="card pad">
+      <div class="row">
+        <h2>Access requests and staff accounts</h2>
+        <button id="reload" class="btn blue">Refresh</button>
+      </div>
+      <p class="hint">New people request access on the login page. They can only log in after you approve them here.</p>
+
+      <div class="scroll"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Role</th><th>Requested</th><th>Actions</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </section>
+  </main>
+
+  <!-- Confirmation modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <h3 id="m-title"></h3>
+      <div id="m-body"></div>
+      <div class="modal-actions">
+        <button id="m-cancel" class="btn gray">Cancel</button>
+        <button id="m-ok" class="btn blue">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="staff.js"></script>
+
+</body>
+
+</html>

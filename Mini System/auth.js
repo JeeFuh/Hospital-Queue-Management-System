@@ -1,13 +1,28 @@
 /* ==========================================================
    auth.js – Protects admin pages
+   Only logged-in AND approved staff can stay on the page.
+   Pages marked <body data-admin-only="1"> also need the admin role.
    ========================================================== */
 
-// Hide the page until we know the visitor is logged in
+// Hide the page until we know the visitor is allowed in
 document.documentElement.hidden = true;
-db.auth.getSession().then(({ data }) => {
-  if (!data.session) location.replace('login.html');
-  else document.documentElement.hidden = false;
-});
+
+async function guard() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return location.replace('login.html');
+
+  const { data: profile } = await db.from('staff_profiles')
+    .select('status, role').eq('user_id', data.session.user.id).maybeSingle();
+  if (!profile || profile.status !== 'approved') return doLogout('login.html?pending=1');
+
+  const isAdmin = profile.role === 'admin';
+  const link = document.getElementById('staff-link');
+  if (link && isAdmin) link.hidden = false;                      // show "Staff access" to admins only
+  if (document.body.dataset.adminOnly && !isAdmin) return location.replace('index.html');
+
+  document.documentElement.hidden = false;
+}
+guard();
 
 // Log out: clear the session, wipe leftover saved logins, go to the login page
 async function doLogout(destination = 'login.html') {
