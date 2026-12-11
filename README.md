@@ -2,7 +2,7 @@
 
 A web-based queue system for hospitals. Staff register patients and call them to a room, while a public display screen shows and announces the number being served. Made as a **Mini System** school project.
 
-**Live demo:** _add your Vercel link here_
+**Live demo:** [_add your Vercel link here_](https://hospitalqueuemanagementsystem.vercel.app/)
 
 ---
 
